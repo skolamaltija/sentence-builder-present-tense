@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maltese Sentence Builder</title>
+    
+    <!-- Google Fonts: Quicksand and Noto Color Emoji -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Quicksand:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #e0f7fa;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --dropzone-bg: #f1f8ff;
+            --dropzone-border: #b3d4fc;
+            --btn-color: #ff6b81;
+            --btn-hover: #ff4760;
+            --success: #2ed573;
+            --error: #ff4757;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: #f5f6fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            color: var(--text-main);
+        }
+
+        @media (max-width: 600px) {
+            body::before {
+                content: "Please rotate your device or use a larger screen (Tablet/Desktop) to play!";
+                position: fixed;
+                top: 0; left: 0; right: 0; bottom: 0;
+                background: white;
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 2rem;
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--error);
+            }
+        }
+
+        #game-container {
+            width: 90%;
+            max-width: 1000px;
+            /* Height is clamped to never overflow a tablet vertically, but stays locked so it doesn't jump */
+            height: clamp(500px, 85vh, 750px);
+            background: var(--card-bg);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            padding: clamp(1.5rem, 3vh, 3rem);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        header {
+            margin-bottom: clamp(1rem, 2vh, 2rem);
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 4vw, 3.5rem);
+            font-weight: 900;
+            color: #3742fa;
+            margin: 0 0 0.5rem 0;
+            text-transform: none;
+            letter-spacing: 1px;
+            -webkit-text-stroke: 1px #3742fa;
+        }
+
+        p.instructions {
+            font-size: 1.2rem;
+            color: #747d8c;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .level-indicator {
+            display: inline-block;
+            margin-top: clamp(0.5rem, 1.5vh, 1rem);
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #ffa502;
+            background: #fff3cc;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+        }
+
+        .prompt-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: clamp(1rem, 3vh, 2.5rem);
+        }
+
+        .emoji {
+            font-family: 'Noto Color Emoji', sans-serif;
+            font-size: clamp(3rem, 8vh, 6rem);
+            margin-bottom: clamp(0.2rem, 1vh, 1rem);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .english-sentence {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            font-weight: 900;
+            color: #2f3542;
+            background: #f1f2f6;
+            padding: clamp(0.5rem, 1.5vh, 1rem) clamp(1.5rem, 3vw, 3rem);
+            border-radius: 50px;
+            border: 4px dashed #ced6e0;
+        }
+
+        .dropzones-container {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: clamp(1rem, 3vh, 3rem);
+            flex-wrap: wrap;
+        }
+
+        .dropzone {
+            width: clamp(180px, 22vw, 260px);
+            height: clamp(50px, 7vh, 80px);
+            background: var(--dropzone-bg);
+            border: 4px dashed var(--dropzone-border);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .dropzone.highlight {
+            background: #e0ffd4;
+            border-color: #7bed9f;
+            transform: scale(1.05);
+        }
+
+        .word-bank {
+            display: flex;
+            justify-content: center;
+            align-content: flex-start;
+            gap: clamp(0.8rem, 1.5vh, 1.5rem);
+            flex-wrap: wrap;
+            height: clamp(100px, 15vh, 140px); /* Fixed height so layout doesn't jump */
+            padding: clamp(1rem, 2vh, 1.5rem);
+            background: #f8f9fa;
+            border-radius: 25px;
+            border: 2px solid #e9ecef;
+        }
+
+        .word {
+            padding: clamp(0.6rem, 1.5vh, 1rem) clamp(1.2rem, 2vw, 2rem);
+            background: var(--btn-color);
+            color: white;
+            font-size: clamp(1.1rem, 2vw, 1.8rem);
+            font-weight: 900;
+            border-radius: 15px;
+            cursor: grab;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+            transition: transform 0.1s, box-shadow 0.1s;
+            touch-action: none;
+            position: relative;
+        }
+
+        .word:active, .word.dragging {
+            cursor: grabbing;
+        }
+
+        .word.dragging {
+            box-shadow: 0 15px 25px rgba(0,0,0,0.3);
+        }
+
+        .color-1 { background: #ff4757; }
+        .color-2 { background: #1e90ff; }
+        .color-3 { background: #2ed573; }
+        .color-4 { background: #ffa502; }
+        .color-5 { background: #9b59b6; }
+
+        .action-btn {
+            padding: clamp(0.8rem, 1.5vh, 1.2rem) clamp(2rem, 4vw, 3rem);
+            font-size: clamp(1.2rem, 2.5vh, 1.8rem);
+            font-weight: 900;
+            color: white;
+            background: var(--success);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #26b15f;
+            transition: all 0.2s;
+            margin-top: clamp(1rem, 2vh, 2rem);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 0 #26b15f;
+        }
+
+        .action-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #26b15f;
+        }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        /* Invisible reserves the space so container doesn't jump when button appears */
+        .invisible { visibility: hidden !important; pointer-events: none; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+            border-color: var(--error) !important;
+            background: #ffeaa7 !important;
+        }
+
+        .win-pulse {
+            border-color: var(--success) !important;
+            background: #e0ffd4 !important;
+            animation: popIn 0.5s ease-out;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        #start-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #ffeaa7 0%, #ff9ff3 100%);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 10%;
+            z-index: 20;
+            overflow: hidden;
+        }
+        
+        #start-screen h1 {
+            font-size: clamp(4rem, 8vw, 6.5rem);
+            margin-bottom: 1.5rem;
+            text-transform: none;
+            font-weight: 900;
+            line-height: 1.2;
+            color: #2d3436;
+            filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.1));
+            z-index: 2;
+            -webkit-text-stroke: 0;
+        }
+
+        #start-screen .instructions {
+            font-size: 1.4rem;
+            color: #2d3436;
+            max-width: 80%;
+            margin-bottom: 2.5rem;
+            line-height: 1.5;
+            font-weight: 900;
+            z-index: 2;
+        }
+
+        #start-screen .action-btn {
+            font-size: 2rem;
+            padding: 1.2rem 3.5rem;
+            z-index: 2;
+        }
+
+        #reward-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 25;
+            text-align: center;
+        }
+
+        #reward-screen h1 {
+            font-size: clamp(3rem, 6vw, 4.5rem);
+            color: #2d3436;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.1));
+            -webkit-text-stroke: 0;
+        }
+
+        #reward-screen .reward-icon {
+            font-size: clamp(6rem, 12vh, 8rem);
+            margin-bottom: 2rem;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .scatter-card {
+            position: absolute;
+            padding: 1rem 2rem;
+            color: white;
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            font-weight: 900;
+            border-radius: 15px;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+            z-index: 1;
+            opacity: 0.85;
+            animation: float 4s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        
+        .sc-1 { top: 8%; left: 5%; background: var(--error); transform: rotate(-15deg); }
+        .sc-2 { bottom: 30%; left: 4%; background: #1e90ff; transform: rotate(10deg); animation-delay: 0.5s; }
+        .sc-3 { bottom: 8%; left: 15%; background: var(--success); transform: rotate(-8deg); animation-delay: 1.2s; }
+        .sc-4 { top: 12%; right: 5%; background: #ffa502; transform: rotate(15deg); animation-delay: 0.8s; }
+        .sc-5 { bottom: 32%; right: 4%; background: #9b59b6; transform: rotate(-12deg); animation-delay: 1.5s; }
+        .sc-6 { bottom: 10%; right: 15%; background: #3742fa; transform: rotate(10deg); animation-delay: 0.3s; }
+        .sc-7 { top: 35%; left: 2%; background: #e056fd; transform: rotate(18deg); animation-delay: 1.8s; }
+        .sc-8 { top: 38%; right: 2%; background: #00cec9; transform: rotate(-15deg); animation-delay: 0.9s; }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div id="game-container">
+        <!-- Start Screen -->
+        <div id="start-screen">
+            <div class="scatter-card sc-1">Jiena</div>
+            <div class="scatter-card sc-2">qiegħed</div>
+            <div class="scatter-card sc-3">naqbeż</div>
+            <div class="scatter-card sc-4">Hija</div>
+            <div class="scatter-card sc-5">tiekol</div>
+            <div class="scatter-card sc-6">qed</div>
+            <div class="scatter-card sc-7">Aħna</div>
+            <div class="scatter-card sc-8">tqum</div>
+
+            <h1>Maltese<br>Sentence Builder</h1>
+            <p class="instructions">Drag and drop the words to translate the English sentence to Maltese!</p>
+            <button class="action-btn" id="start-btn">Play Now!</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="hidden">
+            <header>
+                <h1>Drag & Drop</h1>
+                <p class="instructions">Make the sentence in Maltese!</p>
+                <div class="level-indicator" id="level-display">Sentence 1/11</div>
+            </header>
+
+            <div class="prompt-area">
+                <div class="emoji" id="target-emoji">🏃‍♂️</div>
+                <div class="english-sentence" id="target-english">I am jumping</div>
+            </div>
+
+            <div class="dropzones-container" id="dropzones"></div>
+            <div class="word-bank" id="word-bank"></div>
+
+            <!-- Starts invisible to hold space layout -->
+            <button class="action-btn invisible" id="next-btn">Next Sentence ➜</button>
+        </div>
+
+        <!-- Reward Screen -->
+        <div id="reward-screen" class="hidden">
+            <div class="reward-icon" id="reward-emoji">🌟</div>
+            <h1 id="reward-title">Great Job!</h1>
+            <p class="instructions" id="reward-message">You completed Level 1!</p>
+            <button class="action-btn" id="continue-btn">Next Level ➜</button>
+        </div>
+    </div>
+
+    <script>
+        const levels = [
+            // Stage 1
+            { english: "I am jumping", maltese: ["Jiena", "qed", "naqbeż"], distractors: ["Huwa", "jaqbeż", "qiegħed"], emoji: "🦘" },
+            { english: "You eat", maltese: ["Inti", "tiekol"], distractors: ["Jiena", "niekol"], emoji: "🍎" },
+            { english: "My father is sleeping", maltese: ["Missieri", "qiegħed", "jorqod"], distractors: ["Ommi", "qiegħda", "torqod"], emoji: "😴" },
+            { english: "The grandmother drinks", maltese: ["In-nanna", "tixrob"], distractors: ["In-nannu", "jixrob"], emoji: "💧" },
+            { english: "We are playing", maltese: ["Aħna", "qegħdin", "nilagħbu"], distractors: ["Huma", "qed", "jilagħbu"], emoji: "⚽" },
+            { english: "You (plural) read", maltese: ["Intom", "taqraw"], distractors: ["Inti", "taqra"], emoji: "📚" },
+            { english: "They are running", maltese: ["Huma", "qegħdin", "jiġru"], distractors: ["Aħna", "qiegħed", "niġru"], emoji: "🏃‍♀️" },
+            { english: "My sister is washing", maltese: ["Oħti", "qiegħda", "taħsel"], distractors: ["Ħija", "qiegħed", "jaħsel"], emoji: "🧼" },
+            { english: "I sing", maltese: ["Jiena", "nkanta"], distractors: ["Aħna", "nkantaw"], emoji: "🎤" },
+            { english: "They sleep", maltese: ["Huma", "jorqdu"], distractors: ["Hija", "torqod"], emoji: "🛌" },
+            { english: "What are you doing?", maltese: ["Inti", "x'qed", "tagħmel?"], distractors: ["Hija", "jagħmel?", "jagħmlu?"], emoji: "🤔" },
+
+            // Stage 2
+            { english: "We eat", maltese: ["Aħna", "nieklu"], distractors: ["Intom", "tieklu"], emoji: "🍕" },
+            { english: "My brother is running", maltese: ["Ħija", "qed", "jiġri"], distractors: ["Oħti", "qiegħda", "tiġri"], emoji: "🏃‍♂️" },
+            { english: "I am writing", maltese: ["Jiena", "qed", "nikteb"], distractors: ["Huwa", "jikteb", "qiegħed"], emoji: "✍️" },
+            { english: "My mother talks", maltese: ["Ommi", "titkellem"], distractors: ["Missieri", "jitkellem"], emoji: "🗣️" },
+            { english: "We are drawing", maltese: ["Aħna", "qegħdin", "inpinġu"], distractors: ["Huma", "tpinġu", "qed"], emoji: "🎨" },
+            { english: "The grandfather opens", maltese: ["In-nannu", "jiftaħ"], distractors: ["In-nanna", "tiftaħ"], emoji: "🚪" },
+            { english: "You are closing", maltese: ["Inti", "qed", "tagħlaq"], distractors: ["Intom", "nagħlaq", "qiegħda"], emoji: "📕" },
+            { english: "They watch", maltese: ["Huma", "jaraw"], distractors: ["Aħna", "nara"], emoji: "📺" },
+            { english: "The uncle is listening", maltese: ["Iz-ziju", "qiegħed", "jisma'"], distractors: ["Iz-zija", "qiegħda", "tisma'"], emoji: "🎧" },
+            { english: "I wake up", maltese: ["Jiena", "nqum"], distractors: ["Huwa", "jqum"], emoji: "🥱" },
+            { english: "What is he doing?", maltese: ["Huwa", "x'qed", "jagħmel?"], distractors: ["Inti", "tagħmel?", "nagħmlu?"], emoji: "🤷‍♂️" },
+
+            // Stage 3
+            { english: "We are sitting down", maltese: ["Aħna", "qegħdin", "inpoġġu", "bilqiegħda"], distractors: ["Huma", "jpoġġu", "qiegħed"], emoji: "🪑" },
+            { english: "You stand up", maltese: ["Inti", "tqum", "bilwieqfa"], distractors: ["Jiena", "nqum"], emoji: "🧍" },
+            { english: "He is throwing", maltese: ["Huwa", "qed", "jitfa'"], distractors: ["Hija", "nitfa'", "qiegħda"], emoji: "⚾" },
+            { english: "The aunt catches", maltese: ["Iz-zija", "taqbad"], distractors: ["Iz-ziju", "jaqbad"], emoji: "🧤" },
+            { english: "You (plural) are dancing", maltese: ["Intom", "qegħdin", "tiżfnu"], distractors: ["Inti", "qed", "niżfnu"], emoji: "💃" },
+            { english: "I swim", maltese: ["Jiena", "ngħum"], distractors: ["Aħna", "jgħum"], emoji: "🏊‍♂️" },
+            { english: "They go", maltese: ["Huma", "jmorru"], distractors: ["Huwa", "tmur"], emoji: "🚶‍♂️" },
+            { english: "We are making", maltese: ["Aħna", "qegħdin", "nagħmlu"], distractors: ["Jiena", "jagħmlu", "qed"], emoji: "🛠️" },
+            { english: "My father is walking", maltese: ["Missieri", "qiegħed", "jimxi"], distractors: ["Ommi", "nimxi", "qiegħda"], emoji: "🚶" },
+            { english: "She waves", maltese: ["Hija", "txejjer"], distractors: ["Huma", "jxejjer"], emoji: "👋" },
+            { english: "What is she doing?", maltese: ["Hija", "x'qed", "tagħmel?"], distractors: ["Huma", "jagħmel?", "jagħmlu?"], emoji: "🤷‍♀️" },
+
+            // Stage 4
+            { english: "I am going up", maltese: ["Jiena", "qed", "nitla'"], distractors: ["Inti", "jitla'", "qegħdin"], emoji: "🧗" },
+            { english: "We go down", maltese: ["Aħna", "ninżlu"], distractors: ["Intom", "jinżlu"], emoji: "🛝" },
+            { english: "You are laughing", maltese: ["Inti", "qed", "tidħak"], distractors: ["Huma", "jidħak", "qiegħed"], emoji: "😂" },
+            { english: "They cry", maltese: ["Huma", "jibku"], distractors: ["Hija", "tibki"], emoji: "😭" },
+            { english: "I know", maltese: ["Jiena", "naf"], distractors: ["Huwa", "jaf"], emoji: "🧠" },
+            { english: "He says", maltese: ["Huwa", "jgħid"], distractors: ["Hija", "tgħid"], emoji: "💬" },
+            { english: "My sister is coming", maltese: ["Oħti", "qed", "tiġi"], distractors: ["Ħija", "jiġi", "qiegħed"], emoji: "🚶‍♀️" },
+            { english: "You do", maltese: ["Inti", "tagħmel"], distractors: ["Jiena", "nagħmel"], emoji: "✅" },
+            { english: "They stay", maltese: ["Huma", "joqogħdu"], distractors: ["Huwa", "joqgħod"], emoji: "🛑" },
+            { english: "I am picking up", maltese: ["Jiena", "qed", "niġbor"], distractors: ["Hija", "tiġbor", "qiegħda"], emoji: "🤏" },
+            { english: "What are they doing?", maltese: ["Huma", "x'qed", "jagħmlu?"], distractors: ["Aħna", "tagħmel?", "jagħmel?"], emoji: "🤷" },
+
+            // Stage 5
+            { english: "The grandfather gives", maltese: ["In-nannu", "jagħti"], distractors: ["In-nanna", "nagħti", "tagħti"], emoji: "🎁" },
+            { english: "The grandmother is throwing away", maltese: ["In-nanna", "qiegħda", "tarmi"], distractors: ["In-nannu", "qiegħed", "jarmi"], emoji: "🗑️" },
+            { english: "We turn on", maltese: ["Aħna", "nixegħlu"], distractors: ["Intom", "tixegħlu"], emoji: "💡" },
+            { english: "You (plural) are turning off", maltese: ["Intom", "qegħdin", "titfu"], distractors: ["Aħna", "qed", "nitfu"], emoji: "🔌" },
+            { english: "They slide", maltese: ["Huma", "jiżżerżqu"], distractors: ["Hija", "tiżżerżaq"], emoji: "🛝" },
+            { english: "I am swinging", maltese: ["Jiena", "qed", "nitbandal"], distractors: ["Inti", "titbandal", "qiegħda"], emoji: "🐒" },
+            { english: "The uncle is getting dressed", maltese: ["Iz-ziju", "qiegħed", "jilbes"], distractors: ["Iz-zija", "qiegħda", "tilbes"], emoji: "👕" },
+            { english: "She dreams", maltese: ["Hija", "toħlom"], distractors: ["Jiena", "noħlom"], emoji: "💭" },
+            { english: "We are showing", maltese: ["Aħna", "qegħdin", "nuru"], distractors: ["Huma", "juru", "qed"], emoji: "👀" },
+            { english: "You push", maltese: ["Inti", "timbotta"], distractors: ["Huwa", "jimbotta"], emoji: "🛒" },
+            { english: "They are pulling", maltese: ["Huma", "qegħdin", "jiġbdu"], distractors: ["Aħna", "niġbdu"], emoji: "🪢" }
+        ];
+
+        let currentSentenceIndex = 0;
+        let currentStage = 1;
+        const sentencesPerStage = 11;
+        let isLevelComplete = false;
+        
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const rewardScreen = document.getElementById('reward-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const continueBtn = document.getElementById('continue-btn');
+        const dropzonesContainer = document.getElementById('dropzones');
+        const wordBank = document.getElementById('word-bank');
+        const targetEnglish = document.getElementById('target-english');
+        const targetEmoji = document.getElementById('target-emoji');
+        const levelDisplay = document.getElementById('level-display');
+
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(frequency, type, duration, vol = 0.1) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const soundEffects = {
+            pop: () => playTone(600, 'sine', 0.1, 0.2),
+            wrong: () => {
+                playTone(300, 'sawtooth', 0.3, 0.1);
+                setTimeout(() => playTone(250, 'sawtooth', 0.4, 0.1), 150);
+            },
+            win: () => {
+                playTone(440, 'sine', 0.2, 0.2);
+                setTimeout(() => playTone(554.37, 'sine', 0.2, 0.2), 100);
+                setTimeout(() => playTone(659.25, 'sine', 0.3, 0.2), 200);
+                setTimeout(() => playTone(880, 'sine', 0.5, 0.2), 300);
+            }
+        };
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function loadSentence(index) {
+            isLevelComplete = false;
+            nextBtn.classList.add('invisible'); // hide using invisible to reserve layout space
+            dropzonesContainer.innerHTML = '';
+            wordBank.innerHTML = '';
+            
+            const levelData = levels[index];
+            targetEnglish.textContent = levelData.english;
+            targetEmoji.textContent = levelData.emoji;
+            
+            const sentenceInStage = (index % sentencesPerStage) + 1;
+            levelDisplay.textContent = `Sentence ${sentenceInStage}/11`;
+
+            levelData.maltese.forEach((_, i) => {
+                const zone = document.createElement('div');
+                zone.className = 'dropzone';
+                zone.dataset.index = i;
+                dropzonesContainer.appendChild(zone);
+            });
+
+            const allWords = levelData.distractors ? [...levelData.maltese, ...levelData.distractors] : [...levelData.maltese];
+
+            const shuffledWords = shuffleArray(allWords);
+            shuffledWords.forEach((wordText, i) => {
+                const wordEl = document.createElement('div');
+                wordEl.className = `word color-${(i % 5) + 1}`;
+                wordEl.textContent = wordText;
+                wordEl.dataset.word = wordText;
+                
+                wordEl.addEventListener('pointerdown', handlePointerDown);
+                wordBank.appendChild(wordEl);
+            });
+        }
+
+        let draggedElement = null;
+        let placeholder = null;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        function handlePointerDown(e) {
+            if (isLevelComplete) return;
+            if (e.button !== 0 && e.type === 'pointerdown' && e.pointerType === 'mouse') return;
+
+            draggedElement = e.target;
+            const rect = draggedElement.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+
+            if (draggedElement.parentElement.id === 'word-bank') {
+                placeholder = document.createElement('div');
+                placeholder.style.width = rect.width + 'px';
+                placeholder.style.height = rect.height + 'px';
+                draggedElement.parentNode.insertBefore(placeholder, draggedElement);
+            }
+
+            draggedElement.classList.add('dragging');
+            draggedElement.style.position = 'fixed';
+            draggedElement.style.left = rect.left + 'px';
+            draggedElement.style.top = rect.top + 'px';
+            draggedElement.style.zIndex = 1000;
+            draggedElement.style.margin = '0';
+            
+            document.body.appendChild(draggedElement);
+            soundEffects.pop();
+
+            document.addEventListener('pointermove', handlePointerMove);
+            document.addEventListener('pointerup', handlePointerUp);
+        }
+
+        function handlePointerMove(e) {
+            if (!draggedElement) return;
+            
+            draggedElement.style.left = (e.clientX - offsetX) + 'px';
+            draggedElement.style.top = (e.clientY - offsetY) + 'px';
+
+            draggedElement.style.visibility = 'hidden';
+            const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+            draggedElement.style.visibility = 'visible';
+
+            document.querySelectorAll('.dropzone').forEach(dz => dz.classList.remove('highlight'));
+            if (elemBelow) {
+                const dropzone = elemBelow.closest('.dropzone');
+                if (dropzone && dropzone.children.length === 0) {
+                    dropzone.classList.add('highlight');
+                }
+            }
+        }
+
+        function handlePointerUp(e) {
+            if (!draggedElement) return;
+
+            document.removeEventListener('pointermove', handlePointerMove);
+            document.removeEventListener('pointerup', handlePointerUp);
+            document.querySelectorAll('.dropzone').forEach(dz => dz.classList.remove('highlight'));
+
+            draggedElement.style.visibility = 'hidden';
+            const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+            draggedElement.style.visibility = 'visible';
+
+            const dropzone = elemBelow ? elemBelow.closest('.dropzone') : null;
+
+            draggedElement.classList.remove('dragging');
+            draggedElement.style.position = '';
+            draggedElement.style.left = '';
+            draggedElement.style.top = '';
+            draggedElement.style.zIndex = '';
+            
+            if (dropzone && dropzone.children.length === 0) {
+                dropzone.appendChild(draggedElement);
+                soundEffects.pop();
+            } else {
+                wordBank.appendChild(draggedElement);
+            }
+
+            if (placeholder) {
+                placeholder.remove();
+                placeholder = null;
+            }
+
+            draggedElement = null;
+            setTimeout(checkSentence, 50);
+        }
+
+        function checkSentence() {
+            const dropzones = Array.from(document.querySelectorAll('.dropzone'));
+            
+            const isFull = dropzones.every(dz => dz.children.length > 0);
+            if (!isFull) return;
+
+            const currentSentence = dropzones.map(dz => dz.children[0].dataset.word);
+            const targetSentence = levels[currentSentenceIndex].maltese;
+            const sentencePronoun = currentSentence[0];
+
+            let isCorrect = true;
+            for(let i=0; i<targetSentence.length; i++) {
+                let actual = currentSentence[i];
+                let expected = targetSentence[i];
+
+                if (actual !== expected) {
+                    let isValidSubstitution = false;
+                    
+                    const maleSubjects = ["Huwa", "Missieri", "In-nannu", "Ħija", "Iz-ziju"];
+                    const femaleSubjects = ["Hija", "Ommi", "In-nanna", "Oħti", "Iz-zija"];
+                    
+                    if (actual === "qed" && ["qiegħed", "qiegħda", "qegħdin"].includes(expected)) {
+                        isValidSubstitution = true;
+                    } 
+                    else if (expected === "qed") {
+                        if (maleSubjects.includes(sentencePronoun) && actual === "qiegħed") isValidSubstitution = true;
+                        if (femaleSubjects.includes(sentencePronoun) && actual === "qiegħda") isValidSubstitution = true;
+                        if (["Aħna", "Intom", "Huma"].includes(sentencePronoun) && actual === "qegħdin") isValidSubstitution = true;
+                        if (["Jiena", "Inti"].includes(sentencePronoun) && ["qiegħed", "qiegħda"].includes(actual)) isValidSubstitution = true;
+                    }
+
+                    if (!isValidSubstitution) {
+                        isCorrect = false;
+                        break;
+                    }
+                }
+            }
+
+            if (isCorrect) {
+                triggerWin(dropzones);
+            } else {
+                triggerWrong(dropzones);
+            }
+        }
+
+        function triggerWrong(dropzones) {
+            soundEffects.wrong();
+            dropzones.forEach(dz => {
+                dz.classList.add('shake');
+                setTimeout(() => dz.classList.remove('shake'), 500);
+            });
+
+            setTimeout(() => {
+                dropzones.forEach(dz => {
+                    if(dz.children.length > 0) {
+                        wordBank.appendChild(dz.children[0]);
+                    }
+                });
+            }, 800);
+        }
+
+        function triggerWin(dropzones) {
+            isLevelComplete = true;
+            soundEffects.win();
+            fireConfetti();
+            
+            dropzones.forEach(dz => {
+                dz.classList.add('win-pulse');
+                dz.children[0].style.cursor = 'default';
+            });
+
+            nextBtn.classList.remove('invisible');
+        }
+
+        function showRewardScreen() {
+            gameScreen.classList.add('hidden');
+            rewardScreen.classList.remove('hidden');
+            fireConfetti();
+            
+            const rewardEmojis = ["🌟", "🏆", "🚀", "👑", "🎯"];
+            document.getElementById('reward-emoji').textContent = rewardEmojis[currentStage - 1] || "🎉";
+            document.getElementById('reward-message').textContent = `You finished Level ${currentStage}! You are a star!`;
+            
+            if (currentStage === 5) {
+                document.getElementById('reward-title').innerHTML = "You Won The Game!";
+                document.getElementById('reward-message').textContent = "You built all 55 Maltese sentences perfectly!";
+                continueBtn.textContent = "Play Again ↺";
+            } else {
+                document.getElementById('reward-title').innerHTML = "Awesome Work!";
+                continueBtn.textContent = "Start Next Level ➜";
+            }
+        }
+
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function fireConfetti() {
+            particles = [];
+            const colors = ['#ff4757', '#1e90ff', '#2ed573', '#ffa502', '#9b59b6'];
+            for(let i=0; i<100; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2 + 100,
+                    r: Math.random() * 6 + 4,
+                    dx: Math.random() * 20 - 10,
+                    dy: Math.random() * -15 - 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.random() * 10,
+                    tiltAngle: 0,
+                    tiltAngleInc: (Math.random() * 0.07) + 0.05
+                });
+            }
+            if(!animationId) loopConfetti();
+        }
+
+        function loopConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let active = false;
+
+            particles.forEach(p => {
+                p.dy += 0.3; // gravity
+                p.x += p.dx;
+                p.y += p.dy;
+                p.tiltAngle += p.tiltAngleInc;
+                p.tilt = Math.sin(p.tiltAngle) * 15;
+
+                if (p.y < canvas.height) active = true;
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+                ctx.stroke();
+            });
+
+            if(active) {
+                animationId = requestAnimationFrame(loopConfetti);
+            } else {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        }
+
+        startBtn.addEventListener('click', () => {
+            initAudio();
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            loadSentence(0);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentSentenceIndex++;
+            
+            if (currentSentenceIndex > 0 && currentSentenceIndex % sentencesPerStage === 0) {
+                showRewardScreen();
+            } else if (currentSentenceIndex >= levels.length) {
+                showRewardScreen();
+            } else {
+                loadSentence(currentSentenceIndex);
+            }
+        });
+
+        continueBtn.addEventListener('click', () => {
+            if (currentStage === 5) {
+                currentSentenceIndex = 0;
+                currentStage = 1;
+                rewardScreen.classList.add('hidden');
+                startScreen.classList.remove('hidden');
+            } else {
+                currentStage++;
+                rewardScreen.classList.add('hidden');
+                gameScreen.classList.remove('hidden');
+                loadSentence(currentSentenceIndex);
+            }
+        });
+
+    </script>
+</body>
+</html>
