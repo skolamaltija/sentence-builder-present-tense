@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maltese Sentence Builder</title>
+    <title>Il-Verbi — Present Tense</title>
     
     <!-- Google Fonts: Quicksand and Noto Color Emoji -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,6 +97,12 @@
             color: #747d8c;
             margin: 0;
             font-weight: 700;
+        }
+
+        #game-screen header .instructions {
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 900;
+            color: #3742fa;
         }
 
         .level-indicator {
@@ -292,6 +298,16 @@
             -webkit-text-stroke: 0;
         }
 
+        #start-screen .subtitle {
+            font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+            color: #2d3436;
+            margin: 0 0 2.5rem 0;
+            font-weight: 900;
+            letter-spacing: 2px;
+            filter: drop-shadow(0px 3px 4px rgba(0,0,0,0.08));
+            z-index: 2;
+        }
+
         #start-screen .instructions {
             font-size: 1.4rem;
             color: #2d3436;
@@ -306,6 +322,89 @@
             font-size: 2rem;
             padding: 1.2rem 3.5rem;
             z-index: 2;
+        }
+
+        /* Level Menu Screen */
+        #level-menu {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(1.5rem, 4vh, 3rem);
+            z-index: 22;
+            overflow-y: auto;
+        }
+
+        #level-menu .menu-instructions {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            font-weight: 900;
+            color: #2d3436;
+            max-width: 85%;
+            line-height: 1.5;
+            margin: 0 0 clamp(1.5rem, 4vh, 3rem) 0;
+        }
+
+        .level-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.6rem, 1.5vh, 1.1rem);
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .level-btn {
+            width: 100%;
+            padding: clamp(0.8rem, 2vh, 1.3rem) 2rem;
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            font-weight: 900;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+            transition: all 0.15s;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 0 rgba(0,0,0,0.2);
+        }
+
+        .level-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+
+        .level-btn.lv-1 { background: #ff4757; }
+        .level-btn.lv-2 { background: #1e90ff; }
+        .level-btn.lv-3 { background: #2ed573; }
+        .level-btn.lv-4 { background: #ffa502; }
+        .level-btn.lv-5 { background: #9b59b6; }
+
+        /* Level Intro Screen */
+        #level-intro {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 23;
+            text-align: center;
+        }
+
+        #level-intro h1 {
+            font-size: clamp(3.5rem, 8vw, 6rem);
+            color: #2d3436;
+            margin: 0 0 2rem 0;
+            filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.1));
+            -webkit-text-stroke: 0;
         }
 
         #reward-screen {
@@ -376,17 +475,34 @@
             <div class="scatter-card sc-7">Aħna</div>
             <div class="scatter-card sc-8">tqum</div>
 
-            <h1>Maltese<br>Sentence Builder</h1>
-            <p class="instructions">Drag and drop the words to translate the English sentence to Maltese!</p>
+            <h1>Il-Verbi</h1>
+            <p class="subtitle">Present Tense</p>
             <button class="action-btn" id="start-btn">Play Now!</button>
+        </div>
+
+        <!-- Level Menu Screen -->
+        <div id="level-menu" class="hidden">
+            <p class="menu-instructions">Select the level you want to play. Drag and drop the Maltese words into the boxes to translate the phrases. Play all 5 levels!</p>
+            <div class="level-list">
+                <button class="level-btn lv-1" data-level="1">Level 1</button>
+                <button class="level-btn lv-2" data-level="2">Level 2</button>
+                <button class="level-btn lv-3" data-level="3">Level 3</button>
+                <button class="level-btn lv-4" data-level="4">Level 4</button>
+                <button class="level-btn lv-5" data-level="5">Level 5</button>
+            </div>
+        </div>
+
+        <!-- Level Intro Screen -->
+        <div id="level-intro" class="hidden">
+            <h1 id="intro-title">Level 1</h1>
+            <button class="action-btn" id="intro-btn">Start ➜</button>
         </div>
 
         <!-- Game Screen -->
         <div id="game-screen" class="hidden">
             <header>
-                <h1>Drag & Drop</h1>
-                <p class="instructions">Make the sentence in Maltese!</p>
-                <div class="level-indicator" id="level-display">Sentence 1/11</div>
+                <p class="instructions">Say it in Maltese!</p>
+                <div class="level-indicator" id="level-display">1/11</div>
             </header>
 
             <div class="prompt-area">
@@ -398,7 +514,7 @@
             <div class="word-bank" id="word-bank"></div>
 
             <!-- Starts invisible to hold space layout -->
-            <button class="action-btn invisible" id="next-btn">Next Sentence ➜</button>
+            <button class="action-btn invisible" id="next-btn">Next ➜</button>
         </div>
 
         <!-- Reward Screen -->
@@ -484,9 +600,12 @@
         let isLevelComplete = false;
         
         const startScreen = document.getElementById('start-screen');
+        const levelMenu = document.getElementById('level-menu');
+        const levelIntro = document.getElementById('level-intro');
         const gameScreen = document.getElementById('game-screen');
         const rewardScreen = document.getElementById('reward-screen');
         const startBtn = document.getElementById('start-btn');
+        const introBtn = document.getElementById('intro-btn');
         const nextBtn = document.getElementById('next-btn');
         const continueBtn = document.getElementById('continue-btn');
         const dropzonesContainer = document.getElementById('dropzones');
@@ -554,7 +673,7 @@
             targetEmoji.textContent = levelData.emoji;
             
             const sentenceInStage = (index % sentencesPerStage) + 1;
-            levelDisplay.textContent = `Sentence ${sentenceInStage}/11`;
+            levelDisplay.textContent = `${sentenceInStage}/11`;
 
             levelData.maltese.forEach((_, i) => {
                 const zone = document.createElement('div');
@@ -740,23 +859,35 @@
             nextBtn.classList.remove('invisible');
         }
 
+        const levelEmojis = ["🌟", "🏆", "🚀", "👑", "🎯"];
+
+        function showLevelMenu() {
+            startScreen.classList.add('hidden');
+            levelIntro.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            rewardScreen.classList.add('hidden');
+            levelMenu.classList.remove('hidden');
+        }
+
+        function showLevelIntro(stage) {
+            currentStage = stage;
+            currentSentenceIndex = (stage - 1) * sentencesPerStage;
+            document.getElementById('intro-title').textContent = `Level ${stage}`;
+            levelMenu.classList.add('hidden');
+            rewardScreen.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            levelIntro.classList.remove('hidden');
+        }
+
         function showRewardScreen() {
             gameScreen.classList.add('hidden');
             rewardScreen.classList.remove('hidden');
             fireConfetti();
-            
-            const rewardEmojis = ["🌟", "🏆", "🚀", "👑", "🎯"];
-            document.getElementById('reward-emoji').textContent = rewardEmojis[currentStage - 1] || "🎉";
+
+            document.getElementById('reward-emoji').textContent = levelEmojis[currentStage - 1] || "🎉";
+            document.getElementById('reward-title').textContent = "Awesome Work!";
             document.getElementById('reward-message').textContent = `You finished Level ${currentStage}! You are a star!`;
-            
-            if (currentStage === 5) {
-                document.getElementById('reward-title').innerHTML = "You Won The Game!";
-                document.getElementById('reward-message').textContent = "You built all 55 Maltese sentences perfectly!";
-                continueBtn.textContent = "Play Again ↺";
-            } else {
-                document.getElementById('reward-title').innerHTML = "Awesome Work!";
-                continueBtn.textContent = "Start Next Level ➜";
-            }
+            continueBtn.textContent = "Back to Levels ➜";
         }
 
         const canvas = document.getElementById('confetti-canvas');
@@ -821,17 +952,27 @@
 
         startBtn.addEventListener('click', () => {
             initAudio();
-            startScreen.classList.add('hidden');
+            showLevelMenu();
+        });
+
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                initAudio();
+                showLevelIntro(parseInt(btn.dataset.level, 10));
+            });
+        });
+
+        introBtn.addEventListener('click', () => {
+            levelIntro.classList.add('hidden');
             gameScreen.classList.remove('hidden');
-            loadSentence(0);
+            loadSentence(currentSentenceIndex);
         });
 
         nextBtn.addEventListener('click', () => {
             currentSentenceIndex++;
-            
-            if (currentSentenceIndex > 0 && currentSentenceIndex % sentencesPerStage === 0) {
-                showRewardScreen();
-            } else if (currentSentenceIndex >= levels.length) {
+
+            // End of the selected level (or of the whole word list) → reward screen
+            if (currentSentenceIndex >= currentStage * sentencesPerStage || currentSentenceIndex >= levels.length) {
                 showRewardScreen();
             } else {
                 loadSentence(currentSentenceIndex);
@@ -839,17 +980,7 @@
         });
 
         continueBtn.addEventListener('click', () => {
-            if (currentStage === 5) {
-                currentSentenceIndex = 0;
-                currentStage = 1;
-                rewardScreen.classList.add('hidden');
-                startScreen.classList.remove('hidden');
-            } else {
-                currentStage++;
-                rewardScreen.classList.add('hidden');
-                gameScreen.classList.remove('hidden');
-                loadSentence(currentSentenceIndex);
-            }
+            showLevelMenu();
         });
 
     </script>
